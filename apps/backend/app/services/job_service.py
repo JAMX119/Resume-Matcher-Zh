@@ -1,3 +1,4 @@
+import os
 import uuid
 import json
 import logging
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 class JobService:
     def __init__(self, db: AsyncSession):
         self.db = db
+        # MODEL_NAME = os.getenv("MODEL_NAME") or "gemma3:4b"
         self.json_agent_manager = AgentManager()
 
     async def create_and_store_job(self, job_data: dict) -> List[str]:
@@ -66,11 +68,14 @@ class JobService:
         """
         extract and store structured job data in the database
         """
+        # 从job_description_text中提取结构化数据
         structured_job = await self._extract_structured_json(job_description_text)
+        # 如果提取失败，记录日志并返回None
         if not structured_job:
             logger.info("Structured job extraction failed.")
             return None
 
+        # 创建ProcessedJob对象，将提取的数据存储到数据库中
         processed_job = ProcessedJob(
             job_id=job_id,
             job_title=structured_job.get("job_title"),
@@ -106,10 +111,14 @@ class JobService:
             else None,
         )
 
+        # 将ProcessedJob对象添加到数据库中
         self.db.add(processed_job)
+        # 刷新数据库
         await self.db.flush()
+        # 提交数据库事务
         await self.db.commit()
 
+        # 返回job_id
         return job_id
 
     async def _extract_structured_json(
@@ -133,12 +142,6 @@ class JobService:
             )
         except ValidationError as e:
             logger.info(f"Validation error: {e}")
-            error_details = []
-            for error in e.errors():
-                field = " -> ".join(str(loc) for loc in error["loc"])
-                error_details.append(f"{field}: {error['msg']}")
-            
-            logger.info(f"Validation error details: {'; '.join(error_details)}")
             return None
         return structured_job.model_dump(mode="json")
 

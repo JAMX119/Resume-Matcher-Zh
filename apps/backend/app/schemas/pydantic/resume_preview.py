@@ -6,7 +6,7 @@ class PersonalInfo(BaseModel):
     name: str
     title: Optional[str] = None
     email: str
-    phone: str
+    phone: Optional[str] = None
     location: Optional[str] = None
     website: Optional[str] = None
     linkedin: Optional[str] = None

@@ -7,61 +7,57 @@ from fastapi.concurrency import run_in_threadpool
 
 from ..exceptions import ProviderError
 from .base import Provider, EmbeddingProvider
-from ...core import settings
 
 logger = logging.getLogger(__name__)
 
 
 class OpenAIProvider(Provider):
-    def __init__(self, api_key: str | None = None, model_name: str = settings.LL_MODEL,
-                 opts: Dict[str, Any] = None):
-        if opts is None:
-            opts = {}
-        api_key = api_key or settings.LLM_API_KEY or os.getenv("OPENAI_API_KEY")
+    def __init__(self, base_url: str | None = None, api_key: str | None = None, model: str | None = None):
+        base_url = base_url or os.getenv("OPENAI_BASE_URL")
+        api_key = api_key or os.getenv("OPENAI_API_KEY")
         if not api_key:
             raise ProviderError("OpenAI API key is missing")
-        self._client = OpenAI(api_key=api_key)
-        self.model = model_name
-        self.opts = opts
+        self._client = OpenAI(base_url=base_url, api_key=api_key)
+        self.model = model or os.getenv("MODEL_NAME") or "gpt-4"
         self.instructions = ""
 
     def _generate_sync(self, prompt: str, options: Dict[str, Any]) -> str:
         try:
-            response = self._client.responses.create(
+            response = self._client.chat.completions.create(
                 model=self.model,
-                instructions=self.instructions,
-                input=prompt,
+                messages=[
+                    {"role": "system", "content": self.instructions},
+                    {"role": "user", "content": prompt}
+                ],
                 **options,
             )
-            return response.output_text
+            return response.choices[0].message.content
         except Exception as e:
             raise ProviderError(f"OpenAI - error generating response: {e}") from e
 
     async def __call__(self, prompt: str, **generation_args: Any) -> str:
-        if generation_args:
-            logger.warning(f"OpenAIProvider - generation_args not used {generation_args}")
-        myopts = {
-            "temperature": self.opts.get("temperature", 0),
-            "top_p": self.opts.get("top_p", 0.9),
-# top_k not currently supported by any OpenAI model - https://community.openai.com/t/does-openai-have-a-top-k-parameter/612410
-#            "top_k": generation_args.get("top_k", 40),
-# neither max_tokens
-#            "max_tokens": generation_args.get("max_length", 20000),
+        opts = {
+            "temperature": generation_args.get("temperature", 0),
+            "top_p": generation_args.get("top_p", 0.9),
+            # "top_k": generation_args.get("top_k", 40),
+            "max_tokens": generation_args.get("max_length", 20000),
         }
-        return await run_in_threadpool(self._generate_sync, prompt, myopts)
+        return await run_in_threadpool(self._generate_sync, prompt, opts)
 
 
 class OpenAIEmbeddingProvider(EmbeddingProvider):
-    def __init__(
+    def __init__( 
         self,
         api_key: str | None = None,
-        embedding_model: str = settings.EMBEDDING_MODEL,
+        embedding_model: str | None = None,
+        base_url: str | None = None,
     ):
-        api_key = api_key or settings.EMBEDDING_API_KEY or os.getenv("OPENAI_API_KEY")
+        api_key = api_key or os.getenv("OPENAI_API_KEY")
+        base_url = base_url or os.getenv("OPENAI_BASE_URL")
+        self._model = embedding_model or os.getenv("EMBEDDING_MODEL") or "nomic-embed-text:137m-v1.5-fp16"
         if not api_key:
             raise ProviderError("OpenAI API key is missing")
-        self._client = OpenAI(api_key=api_key)
-        self._model = embedding_model
+        self._client = OpenAI(api_key=api_key, base_url=base_url)
 
     async def embed(self, text: str) -> list[float]:
         try:

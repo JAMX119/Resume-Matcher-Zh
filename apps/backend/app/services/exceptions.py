@@ -1,37 +1,46 @@
 from typing import Optional
+# 导入 Optional 类型用于表示可选参数
 
 
 class ResumeNotFoundError(Exception):
     """
-    Exception raised when a resume is not found in the database.
+    当数据库中找不到简历时抛出的异常。
     """
 
     def __init__(self, resume_id: Optional[str] = None, message: Optional[str] = None):
+        # 如果提供了简历ID但没有消息，则生成默认消息
         if resume_id and not message:
-            message = f"Resume with ID {resume_id} not found."
+            message = f"找不到ID为 {resume_id} 的简历。"
+        # 如果没有提供消息，则使用通用消息
         elif not message:
-            message = "Resume not found."
+            message = "找不到简历。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存简历ID属性
         self.resume_id = resume_id
 
 
 class JobNotFoundError(Exception):
     """
-    Exception raised when a job is not found in the database.
+    当数据库中找不到职位时抛出的异常。
     """
 
     def __init__(self, job_id: Optional[str] = None, message: Optional[str] = None):
+        # 如果提供了职位ID但没有消息，则生成默认消息
         if job_id and not message:
-            message = f"Job with ID {job_id} not found."
+            message = f"找不到ID为 {job_id} 的职位。"
+        # 如果没有提供消息，则使用通用消息
         elif not message:
-            message = "Job not found."
+            message = "找不到职位。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存职位ID属性
         self.job_id = job_id
 
 
 class ResumeValidationError(Exception):
     """
-    Exception raised when structured resume validation fails.
+    当结构化简历验证失败时抛出的异常。
     """
 
     def __init__(
@@ -40,71 +49,92 @@ class ResumeValidationError(Exception):
         validation_error: Optional[str] = None,
         message: Optional[str] = None,
     ):
+        # 如果提供了自定义消息，则使用它
         if message:
-            # we can use custom message if provided
             pass
+        # 如果提供了验证错误信息，则使用它构建消息
         elif validation_error:
-            message = f"Resume parsing failed: {validation_error}. Please ensure your resume contains all required information with proper formatting."
+            message = f"简历解析失败: {validation_error}。请确保您的简历包含所有必需的信息并具有正确的格式。"
+        # 如果提供了简历ID，则使用它构建消息
         elif resume_id:
-            message = f"Resume with ID {resume_id} failed validation during structured parsing."
+            message = f"ID为 {resume_id} 的简历在结构化解析过程中验证失败。"
+        # 否则使用通用消息
         else:
-            message = "Resume validation failed during structured parsing."
+            message = "简历在结构化解析过程中验证失败。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存简历ID和验证错误属性
         self.resume_id = resume_id
         self.validation_error = validation_error
 
 
 class ResumeParsingError(Exception):
     """
-    Exception raised when a resume processing and storing in the database failed.
+    当简历处理和存储到数据库失败时抛出的异常。
     """
 
     def __init__(self, resume_id: Optional[str] = None, message: Optional[str] = None):
+        # 如果提供了简历ID但没有消息，则生成默认消息
         if resume_id and not message:
-            message = f"Parsing of resume with ID {resume_id} failed."
+            message = f"ID为 {resume_id} 的简历解析失败。"
+        # 如果没有提供消息，则使用通用消息
         elif not message:
-            message = "Parsed resume not found."
+            message = "找不到解析后的简历。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存简历ID属性
         self.resume_id = resume_id
 
 
 class JobParsingError(Exception):
     """
-    Exception raised when a resume processing and storing in the database failed.
+    当职位处理和存储到数据库失败时抛出的异常。
     """
 
     def __init__(self, job_id: Optional[str] = None, message: Optional[str] = None):
+        # 如果提供了职位ID但没有消息，则生成默认消息
         if job_id and not message:
-            message = f"Parsing of job with ID {job_id} failed."
+            message = f"ID为 {job_id} 的职位解析失败。"
+        # 如果没有提供消息，则使用通用消息
         elif not message:
-            message = "Parsed job not found."
+            message = "找不到解析后的职位。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存职位ID属性
         self.job_id = job_id
 
 
 class ResumeKeywordExtractionError(Exception):
     """
-    Exception raised when keyword extraction from resume failed or no keywords were extracted.
+    当从简历中提取关键词失败或未提取到关键词时抛出的异常。
     """
 
     def __init__(self, resume_id: Optional[str] = None, message: Optional[str] = None):
+        # 如果提供了简历ID但没有消息，则生成默认消息
         if resume_id and not message:
-            message = f"Keyword extraction failed for resume with ID {resume_id}. Cannot proceed with resume improvement without extracted keywords."
+            message = f"ID为 {resume_id} 的简历关键词提取失败。没有提取的关键词，无法进行简历优化。"
+        # 如果没有提供消息，则使用通用消息
         elif not message:
-            message = "Resume keyword extraction failed. Cannot improve resume without keywords."
+            message = "简历关键词提取失败。没有关键词，无法优化简历。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存简历ID属性
         self.resume_id = resume_id
 
 
 class JobKeywordExtractionError(Exception):
     """
-    Exception raised when keyword extraction from job failed or no keywords were extracted.
+    当从职位中提取关键词失败或未提取到关键词时抛出的异常。
     """
 
     def __init__(self, job_id: Optional[str] = None, message: Optional[str] = None):
+        # 如果提供了职位ID但没有消息，则生成默认消息
         if job_id and not message:
-            message = f"Keyword extraction failed for job with ID {job_id}. Cannot proceed with resume improvement without job keywords."
+            message = f"ID为 {job_id} 的职位关键词提取失败。没有职位关键词，无法进行简历优化。"
+        # 如果没有提供消息，则使用通用消息
         elif not message:
-            message = "Job keyword extraction failed. Cannot improve resume without job requirements."
+            message = "职位关键词提取失败。没有职位要求，无法优化简历。"
+        # 调用父类构造函数
         super().__init__(message)
+        # 保存职位ID属性
         self.job_id = job_id

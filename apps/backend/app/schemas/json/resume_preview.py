@@ -3,7 +3,7 @@ SCHEMA = {
         "name": "string",
         "title": "string",
         "email": "string",
-        "phone": "string",
+        "phone": "string | null",
         "location": "string | null",
         "website": "string | null",
         "linkedin": "string | null",

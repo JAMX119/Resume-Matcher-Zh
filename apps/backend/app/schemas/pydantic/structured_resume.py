@@ -11,7 +11,7 @@ class PersonalData(BaseModel):
     firstName: str = Field(..., alias="firstName")
     lastName: Optional[str] = Field(..., alias="lastName")
     email: str
-    phone: str
+    phone: Optional[str] = None
     linkedin: Optional[str] = None
     portfolio: Optional[str] = None
     location: Location

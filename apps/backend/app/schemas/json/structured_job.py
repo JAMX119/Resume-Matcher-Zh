@@ -11,10 +11,10 @@ SCHEMA = {
         "city": "string",
         "state": "string",
         "country": "string",
-        "remoteStatus": "Fully Remote | Hybrid | On-site | Remote | Not Specified | Multiple Locations",
+        "remoteStatus": "string",
     },
     "datePosted": "YYYY-MM-DD",
-    "employmentType": "Full-time | Full time | Part-time | Part time | Contract | Internship | Temporary | Not Specified",
+    "employmentType": "string",
     "jobSummary": "string",
     "keyResponsibilities": [
         "string",
